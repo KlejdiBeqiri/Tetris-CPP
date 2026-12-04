@@ -22,16 +22,22 @@ struct Map {
             DrawLine(0, i, SCREEN_WIDTH, i, BLACK);
         }
 
-        // for (int i = 0; i < COLUMN_NUMBER; i++) {
-        //     for (int j = 0; j < ROW_NUMBER; j++) {
-        //         if (mapArr[i][j] == 1) {
-        //             DrawRectangle(i * CELL_SIZE, j * CELL_SIZE,
-        //     CELL_SIZE, CELL_SIZE, RED);
-        //             printf("Drawing in square %d %d", i, j);
-        //         }
-        //     }
-        // }
+        for (int i = 0; i < COLUMN_NUMBER; i++) {
+            for (int j = 0; j < ROW_NUMBER; j++) {
+                if (mapArr[i][j] == 1) {
+                    DrawRectangle(i * CELL_SIZE, j * CELL_SIZE,
+            CELL_SIZE, CELL_SIZE, RED);
+                }
+            }
+        }
     }
+
+    void updateMap(std::vector<Vector2> shapePosition) {
+        for (Vector2 i: shapePosition) {
+            mapArr[static_cast<int>(i.x)][static_cast<int>(i.y)] = 1;
+        }
+    }
+
 };
 
 struct Shape {
@@ -48,11 +54,11 @@ struct Shape {
         }
     }
 
-    void checkCollision() {
+    bool checkCollision(int mapArr[10][20]) {
         for (Vector2 i: shapePosition) {
-            if (i.y == ROW_NUMBER - 1) return;
+            if (i.y == ROW_NUMBER - 1 || mapArr[static_cast<int>(i.x)][static_cast<int>(i.y) + 1] == 1) return true;
         }
-        updateShapePosition();
+        return false;
     }
 
 };
@@ -67,14 +73,21 @@ struct Game {
     }
 
     void update() {
-        shape.checkCollision();
+        if (shape.checkCollision(map.mapArr) == true) {
+            map.updateMap(shape.shapePosition);
+            shape = Shape();
+        }else {
+            shape.updateShapePosition();
+        }
     }
 };
 
 int main() {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Tetris");
     SetTargetFPS(60);
+
     Game game = Game();
+
     float timer = 0.0f;
     constexpr float dropInterval = 0.5f;
 
