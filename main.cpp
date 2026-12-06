@@ -8,6 +8,10 @@ constexpr int ROW_NUMBER = 20;
 constexpr int COLUMN_NUMBER = 10;
 constexpr int CELL_SIZE = 30;
 
+std::random_device rd;
+std::mt19937 gen(rd());
+std::uniform_int_distribution<> distrib(1, 7);
+
 
 struct Map {
     int mapArr[ROW_NUMBER][COLUMN_NUMBER]= {0};
@@ -34,7 +38,7 @@ struct Map {
         }
     }
 
-    void updateMap(std::vector<Vector2> shapePosition) {
+    void updateMap(const std::vector<Vector2>& shapePosition) {
         for (Vector2 i: shapePosition) {
             mapArr[static_cast<int>(i.y)][static_cast<int>(i.x)] = 1;
         }
@@ -53,12 +57,18 @@ struct Map {
                 for (int k = 0; k < COLUMN_NUMBER; k++) {
                     mapArr[i][k] = 0;
                 }
+
+                shiftRowsDown(i);
             }
         }
     }
 
-    void moveEverythingDown(int k) {
-
+    void shiftRowsDown(int i) {
+        for (; i > 0; i--) {
+            for (int j = 0; j < COLUMN_NUMBER; j++) {
+                mapArr[i][j] = mapArr[i-1][j];
+            }
+        }
     }
 
 };
@@ -67,9 +77,7 @@ struct Shape {
     std::vector<Vector2> shapePosition;
 
     Shape() {
-        std::random_device rd;
-        std::mt19937 gen(rd());
-        std::uniform_int_distribution<> distrib(1, 7);
+
 
         int shapeType = distrib(gen);
 
