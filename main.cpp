@@ -10,7 +10,7 @@ constexpr int CELL_SIZE = 30;
 
 
 struct Map {
-    int mapArr[COLUMN_NUMBER][ROW_NUMBER]= {0};
+    int mapArr[ROW_NUMBER][COLUMN_NUMBER]= {0};
 
     void drawMap() {
         //Draw vertical grid lines
@@ -26,7 +26,7 @@ struct Map {
         //Draw the current state of the map by checking mapArr[][]
         for (int i = 0; i < COLUMN_NUMBER; i++) {
             for (int j = 0; j < ROW_NUMBER; j++) {
-                if (mapArr[i][j] == 1) {
+                if (mapArr[j][i] == 1) {
                     DrawRectangle(i * CELL_SIZE, j * CELL_SIZE,
             CELL_SIZE, CELL_SIZE, RED);
                 }
@@ -36,13 +36,13 @@ struct Map {
 
     void updateMap(std::vector<Vector2> shapePosition) {
         for (Vector2 i: shapePosition) {
-            mapArr[static_cast<int>(i.x)][static_cast<int>(i.y)] = 1;
+            mapArr[static_cast<int>(i.y)][static_cast<int>(i.x)] = 1;
         }
 
         for (int i = ROW_NUMBER - 1; i >= 0; i--) {
             bool deleteRow = true;
             for (int j = 0; j < COLUMN_NUMBER; j++) {
-                if (mapArr[j][i] == 0) {
+                if (mapArr[i][j] == 0) {
                     deleteRow = false;
                     break;
                 }
@@ -51,7 +51,7 @@ struct Map {
             if (deleteRow == true) {
                 printf("Deleting a row!!!");
                 for (int k = 0; k < COLUMN_NUMBER; k++) {
-                    mapArr[k][i] = 0;
+                    mapArr[i][k] = 0;
                 }
             }
         }
@@ -67,7 +67,7 @@ struct Shape {
     std::vector<Vector2> shapePosition;
 
     Shape() {
-        std::random_device static rd;
+        std::random_device rd;
         std::mt19937 gen(rd());
         std::uniform_int_distribution<> distrib(1, 7);
 
@@ -114,25 +114,25 @@ struct Shape {
         }
     }
 
-    bool checkDownCollision(int mapArr[10][20]) {
+    bool checkDownCollision(int mapArr[ROW_NUMBER][COLUMN_NUMBER]) {
         for (Vector2 i: shapePosition) {
-            if (i.y == ROW_NUMBER - 1 || mapArr[static_cast<int>(i.x)][static_cast<int>(i.y) + 1] == 1) return true;
+            if (i.y == ROW_NUMBER - 1 || mapArr[static_cast<int>(i.y) + 1][static_cast<int>(i.x)] == 1) return true;
         }
         return false;
     }
 
-    bool canMoveLeft(int mapArr[10][20]) {
+    bool canMoveLeft(int mapArr[ROW_NUMBER][COLUMN_NUMBER]) {
         for (Vector2 i: shapePosition) {
-            if (i.x-1 < 0 || mapArr[static_cast<int>(i.x)-1][static_cast<int>(i.y)] == 1) {
+            if (i.x-1 < 0 || mapArr[static_cast<int>(i.y)][static_cast<int>(i.x)-1] == 1) {
                 return false;
             }
         }
         return true;
     }
 
-    bool canMoveRight(int mapArr[10][20]) {
+    bool canMoveRight(int mapArr[ROW_NUMBER][COLUMN_NUMBER]) {
         for (Vector2 i: shapePosition) {
-            if (i.x+1 > COLUMN_NUMBER - 1 || mapArr[static_cast<int>(i.x)+1][static_cast<int>(i.y)] == 1) {
+            if (i.x+1 > COLUMN_NUMBER - 1 || mapArr[static_cast<int>(i.y)][static_cast<int>(i.x)+1] == 1) {
                 return false;
             }
         }
@@ -170,6 +170,9 @@ int main() {
     constexpr float dropInterval = 0.5f;
 
     while (!WindowShouldClose()) {
+        BeginDrawing();
+        ClearBackground(RAYWHITE);
+
         timer += GetFrameTime();
         if (timer >= dropInterval) {
             timer = 0.0f;
@@ -191,10 +194,6 @@ int main() {
         if (IsKeyPressedRepeat(KEY_SPACE) || IsKeyPressedRepeat(KEY_DOWN)) {
             game.update();
         }
-        BeginDrawing();
-        ClearBackground(RAYWHITE);
-
-
 
         game.draw();
 
