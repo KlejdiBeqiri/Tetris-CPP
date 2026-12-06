@@ -54,11 +54,29 @@ struct Shape {
         }
     }
 
-    bool checkCollision(int mapArr[10][20]) {
+    bool checkDownCollision(int mapArr[10][20]) {
         for (Vector2 i: shapePosition) {
             if (i.y == ROW_NUMBER - 1 || mapArr[static_cast<int>(i.x)][static_cast<int>(i.y) + 1] == 1) return true;
         }
         return false;
+    }
+
+    bool canMoveLeft() {
+        for (Vector2 i: shapePosition) {
+            if (i.x-1 < 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool canMoveRight() {
+        for (Vector2 i: shapePosition) {
+            if (i.x+1 > COLUMN_NUMBER - 1) {
+                return false;
+            }
+        }
+        return true;
     }
 
 };
@@ -73,7 +91,7 @@ struct Game {
     }
 
     void update() {
-        if (shape.checkCollision(map.mapArr) == true) {
+        if (shape.checkDownCollision(map.mapArr) == true) {
             map.updateMap(shape.shapePosition);
             shape = Shape();
         }else {
@@ -99,6 +117,18 @@ int main() {
         if (timer >= dropInterval) {
             timer = 0.0f;
             game.update();
+        }
+
+        if (IsKeyPressed(KEY_LEFT) && game.shape.canMoveLeft() == true) {
+            for (Vector2 &i: game.shape.shapePosition) {
+                i.x -= 1;
+            }
+        }
+
+        if (IsKeyPressed(KEY_RIGHT) && game.shape.canMoveRight() == true) {
+            for (Vector2 &i: game.shape.shapePosition) {
+                i.x += 1;
+            }
         }
 
         game.draw();
