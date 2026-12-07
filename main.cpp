@@ -43,7 +43,7 @@ struct Map {
             mapArr[static_cast<int>(i.y)][static_cast<int>(i.x)] = 1;
         }
 
-        for (int i = ROW_NUMBER - 1; i >= 0; i--) {
+        for (int i = ROW_NUMBER - 1; i >= 0; ) {
             bool deleteRow = true;
             for (int j = 0; j < COLUMN_NUMBER; j++) {
                 if (mapArr[i][j] == 0) {
@@ -54,11 +54,10 @@ struct Map {
 
             if (deleteRow == true) {
                 printf("Deleting a row!!!");
-                for (int k = 0; k < COLUMN_NUMBER; k++) {
-                    mapArr[i][k] = 0;
-                }
-
                 shiftRowsDown(i);
+                // no i-- here, so the same row gets checked again
+            } else {
+                i--;
             }
         }
     }
@@ -69,41 +68,58 @@ struct Map {
                 mapArr[i][j] = mapArr[i-1][j];
             }
         }
+
+        // row 0 has nothing above it, so it must be emptied
+        for (int j = 0; j < COLUMN_NUMBER; j++) {
+            mapArr[0][j] = 0;
+        }
     }
 
 };
 
 struct Shape {
     std::vector<Vector2> shapePosition;
-
+    int pivotIndex = -1;
+    Color shapeColor;
     Shape() {
-
-
         int shapeType = distrib(gen);
+
 
         switch (shapeType) {
             case 1:
                 shapePosition = {{3, 0}, {4, 0}, {5, 0}, {6, 0}};
+                pivotIndex = 1;
+                shapeColor = RED;
                 break;
             case 2:
                 shapePosition = {{4, 0}, {4, 1}, {3, 1}, {5, 1}};
+                pivotIndex = 1;
+                shapeColor = GREEN;
                 break;
             case 3:
                 shapePosition = {{4, 0}, {5, 0}, {4, 1}, {5, 1}};
+                pivotIndex = -1;   // O piece, no rotation
+                shapeColor = YELLOW;
                 break;
             case 4:
                 shapePosition = {{4, 0}, {5, 0}, {5, 1}, {6, 1}};
+                pivotIndex = 1;
+                shapeColor = BLUE;
                 break;
             case 5:
                 shapePosition = {{4, 0}, {5, 0}, {4, 1}, {3, 1}};
+                pivotIndex = 2;
+                shapeColor = BROWN;
                 break;
             case 6:
                 shapePosition = {{4, 0}, {5, 0}, {6, 0}, {4, 1}};
+                pivotIndex = 1;
+                shapeColor = MAGENTA;
                 break;
             case 7:
                 shapePosition = {{4, 0}, {5, 0}, {6, 0}, {6, 1}};
-                break;
-            default:
+                pivotIndex = 1;
+                shapeColor = ORANGE;
                 break;
         }
     }
@@ -111,7 +127,7 @@ struct Shape {
     void drawShape() {
         for (Vector2 i: shapePosition) {
             DrawRectangle(static_cast<int>(i.x) * CELL_SIZE, static_cast<int>(i.y) * CELL_SIZE,
-            CELL_SIZE, CELL_SIZE, RED);
+            CELL_SIZE, CELL_SIZE, shapeColor);
         }
 
     }
@@ -145,6 +161,31 @@ struct Shape {
             }
         }
         return true;
+    }
+
+    void rotate(int mapArr[ROW_NUMBER][COLUMN_NUMBER]) {
+        if (pivotIndex < 0) return;
+
+        Vector2 pivot = shapePosition[pivotIndex];
+        std::vector<Vector2> rotated = shapePosition;
+
+        // quarter turn clockwise: offset (dx, dy) becomes (-dy, dx)
+        for (Vector2 &cell : rotated) {
+            float dx = cell.x - pivot.x;
+            float dy = cell.y - pivot.y;
+            cell.x = pivot.x - dy;
+            cell.y = pivot.y + dx;
+        }
+
+        // test every new cell before committing
+        for (Vector2 cell : rotated) {
+            int x = static_cast<int>(cell.x);
+            int y = static_cast<int>(cell.y);
+            if (x < 0 || x >= COLUMN_NUMBER || y < 0 || y >= ROW_NUMBER) return;
+            if (mapArr[y][x] == 1) return;
+        }
+
+        shapePosition = rotated;
     }
 
 };
@@ -201,6 +242,10 @@ int main() {
 
         if (IsKeyPressedRepeat(KEY_SPACE) || IsKeyPressedRepeat(KEY_DOWN)) {
             game.update();
+        }
+
+        if (IsKeyPressed(KEY_UP)) {
+            game.shape.rotate(game.map.mapArr);
         }
 
         game.draw();
